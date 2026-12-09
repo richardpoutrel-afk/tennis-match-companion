@@ -1,3 +1,100 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123c35"><link rel="manifest" href="manifest.json"><title>Coach Tennis V2</title><style>body{font-family:system-ui,sans-serif;margin:0;background:#eef4ef;color:#17352f}main{max-width:520px;margin:auto;padding:18px}header{background:#123c35;color:white;padding:20px;border-radius:16px}h1{margin:0}section{background:white;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0001}button,select,input{font:inherit;padding:12px;border-radius:10px;border:1px solid #a9b9b0}button{background:#167e60;color:white;border:0;cursor:pointer;font-weight:650}button:disabled{opacity:.4}button.secondary{background:#e3ece6;color:#153b30}button.danger{background:#8b3440}button:focus-visible,select:focus-visible{outline:3px solid orange}label{display:block;margin:12px 0 6px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.score{font-size:1.6rem;font-weight:750;display:flex;justify-content:space-between;gap:8px}.muted{color:#56736a;font-size:.9rem}.pill{display:inline-block;background:#e4f4eb;padding:5px 9px;border-radius:99px}#notice{font-weight:700;color:#17634d}ol{padding-left:24px}li{margin:5px 0}</style></head><body><main><header><h1>🎾 Coach Tennis</h1><p>V2 · Score et conseils aux changements de côté</p></header><section id="setup"><h2>Nouvelle partie</h2><label for="third">Format du troisième set</label><select id="third"><option value="normal">Set classique (tie-break à 6-6)</option><option value="super">Super tie-break (10 points)</option></select><label for="first">Premier serveur</label><select id="first"><option value="0">Moi</option><option value="1">Adversaire</option></select><p class="muted">Match au meilleur des 3 sets. Tie-break classique à 7 points, deux points d'écart.</p><button id="start">Démarrer la partie</button></section><div id="match" hidden><section><div class="row"><span id="phase" class="pill"></span><span id="server" class="pill"></span></div><h2>Score du match</h2><div id="sets"></div><p class="muted" id="detail"></p><div class="score"><span>Moi</span><span id="me"></span></div><div class="score"><span>Adversaire</span><span id="them"></span></div><p id="notice" aria-live="polite"></p><div class="row"><button id="pointMe">+ Point moi</button><button id="pointThem">+ Point adversaire</button></div><p><button id="undo" class="secondary">Annuler le dernier point</button></p></section><section><h2>Coaching express</h2><p id="tip">Utilise ton coup droit lifté pour prendre l'initiative. Protège ton revers à une main.</p><button id="change" class="secondary">Changement de côté · conseil</button></section><section><button id="new" class="danger">Nouvelle partie</button><p class="muted">Le nouveau match remplacera le match actuel. Pas d'historique ni de reprise d'un match abandonné.</p></section></div></main><script>
-(()=>{'use strict';const $=id=>document.getElementById(id);let s=null,history=[];const clone=x=>JSON.parse(JSON.stringify(x));function fresh(){return {third:$('third').value,first:+$('first').value,sets:[],games:[0,0],points:[0,0],tb:[0,0],mode:'game',setIndex:0,gameCount:0,finished:false,winner:null};}function totalSets(){return s.sets.reduce((a,v)=>(a[v.winner]++,a),[0,0]);}function tiebreak(){return s.mode==='tb'||s.mode==='super';}function server(){if(s.mode==='super')return (s.first+s.gameCount+(Math.floor((s.tb[0]+s.tb[1]+1)/2)%2))%2;if(s.mode==='tb')return (s.first+s.gameCount+(Math.floor((s.tb[0]+s.tb[1]+1)/2)%2))%2;return (s.first+s.gameCount)%2;}function endSet(w){s.sets.push({games:[...s.games],winner:w,mode:s.mode,tb:[...s.tb]});let wins=totalSets();if(wins[w]===2){s.finished=true;s.winner=w;return;}s.setIndex++;s.games=[0,0];s.points=[0,0];s.tb=[0,0];s.mode=(s.setIndex===2&&s.third==='super')?'super':'game';}function point(w){if(!s||s.finished)return;history.push(clone(s));if(tiebreak()){s.tb[w]++;let target=s.mode==='super'?10:7;if(s.tb[w]>=target&&s.tb[w]-s.tb[1-w]>=2){if(s.mode==='tb')s.games[w]++;endSet(w);}return;}s.points[w]++;if(s.points[w]>=4&&s.points[w]-s.points[1-w]>=2){s.games[w]++;s.points=[0,0];s.gameCount++;if(s.games[w]>=6&&s.games[w]-s.games[1-w]>=2||s.games[w]===7){endSet(w);}else if(s.games[0]===6&&s.games[1]===6){s.mode='tb';s.tb=[0,0];}}}function fmt(p,q){if(p>=3&&q>=3){if(p===q)return '40';return p>q?'Av.':'40';}return ['0','15','30','40'][Math.min(p,3)];}function render(){let active=!!s;$('setup').hidden=active;$('match').hidden=!active;if(!active)return;let wins=totalSets();$('phase').textContent=s.finished?'Match terminé':s.mode==='super'?'Super tie-break · 3e set':s.mode==='tb'?'Tie-break · set '+(s.setIndex+1):'Set '+(s.setIndex+1);$('server').textContent=s.finished?'':('Service : '+(server()===0?'moi':'adversaire'));$('sets').innerHTML='';s.sets.forEach((v,i)=>{let p=document.createElement('p');p.textContent=`Set ${i+1} : ${v.games[0]}–${v.games[1]}`+(v.mode==='tb'?` (TB ${v.tb[0]}–${v.tb[1]})`:v.mode==='super'?` (super TB ${v.tb[0]}–${v.tb[1]})`:'');$('sets').append(p);});$('detail').textContent=`Sets gagnés : ${wins[0]}–${wins[1]} · Jeux : ${s.games[0]}–${s.games[1]}`;$('me').textContent=tiebreak()?s.tb[0]:fmt(s.points[0],s.points[1]);$('them').textContent=tiebreak()?s.tb[1]:fmt(s.points[1],s.points[0]);$('notice').textContent=s.finished?(s.winner===0?'Match gagné !':'Match perdu.'):s.mode==='tb'?'Tie-break à 7 points, 2 points d’écart.':s.mode==='super'?'Super tie-break à 10 points, 2 points d’écart.':'';$('pointMe').disabled=s.finished;$('pointThem').disabled=s.finished;$('undo').disabled=!history.length;}function start(){s=fresh();history=[];render();} $('start').addEventListener('click',start);$('pointMe').addEventListener('click',()=>{point(0);render()});$('pointThem').addEventListener('click',()=>{point(1);render()});$('undo').addEventListener('click',()=>{if(history.length){s=history.pop();render()}});$('new').addEventListener('click',()=>{if(confirm('Abandonner le match actuel et démarrer une nouvelle partie ?')){s=null;history=[];render();}});let tips=['Sur ton service, vise une première balle placée et prépare ton coup droit suivant.','Sur les points importants, joue haut et profond sur le revers adverse.','Si l’adversaire monte sur ton revers, privilégie un passing croisé bas ou un lob seulement si tu es bien placé.','Respire, fixe une cible et engage tes jambes avant chaque point.'];let k=0;$('change').addEventListener('click',()=>{$('tip').textContent=tips[k++%tips.length]});render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});})();
-</script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071b16" />
+  <meta name="description" content="Coach tactique personnel au changement de côté pour les matchs de tennis de Richard." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <title>Tennis Match Companion</title>
+  <style>
+    :root{--bg:#071b16;--panel:#102b24;--lime:#bef264;--white:#f8fafc;--muted:#a9bbb5;--red:#fb7185;--amber:#fbbf24;--line:#24483e}
+    *{box-sizing:border-box} body{margin:0;font:16px system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(180deg,#0b2b23,var(--bg));color:var(--white);min-height:100vh}
+    button,input,select{font:inherit}.app{max-width:680px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+    header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--lime);font-weight:800}h1{font-size:25px;margin:5px 0}.sub{color:var(--muted);font-size:13px}
+    .card{background:rgba(16,43,36,.94);border:1px solid var(--line);border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 12px 30px #0004}.score{display:grid;grid-template-columns:1fr 1fr;gap:12px}.player{text-align:center;background:#fff;color:#10231e;border-radius:18px;padding:15px}.player small{color:#64748b}.games{font-size:52px;font-weight:900;line-height:1}.btn{border:0;border-radius:14px;padding:13px 15px;font-weight:800;cursor:pointer}.primary{background:var(--lime);color:#163026}.secondary{background:#e2e8f0;color:#17211e}.ghost{background:transparent;color:var(--white);border:1px solid #ffffff3d}.danger{background:#4b2028;color:#fecdd3}.wide{width:100%}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quick{min-height:88px;text-align:left;background:#173a31;border:1px solid var(--line);color:white;border-radius:16px;padding:13px}.quick b{display:block;font-size:23px;margin-top:6px}.quick span{color:var(--lime);font-size:12px}.change{font-size:18px;min-height:62px;margin-top:12px}.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center}.badge{background:var(--lime);color:#173026;padding:6px 9px;border-radius:999px;font-size:11px;font-weight:900}.timer{color:var(--lime);font-size:18px;font-weight:900}.advice{background:white;color:#14231f;border-radius:17px;padding:14px;margin:10px 0;display:grid;grid-template-columns:30px 1fr;gap:10px}.num{font-size:25px;font-weight:900;color:#cbd5e1}.advice strong{display:block}.advice p{color:#64748b;font-size:13px;margin:4px 0}.intent{background:#ecfccb;color:#183122;border:1px solid var(--lime);border-radius:18px;padding:16px}.intent small{font-weight:900;letter-spacing:.12em}.intent h2{font-size:20px;margin:6px 0}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.profile{font-size:13px;color:var(--muted);line-height:1.55}.profile b{color:white}.section-title{font-size:16px;margin:0 0 10px}.hint{text-align:center;color:#8da39c;font-size:12px;margin:9px}.install{display:none;margin-bottom:12px}@media (max-width:380px){.grid{grid-template-columns:1fr}.games{font-size:45px}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <button id="installBtn" class="btn primary wide install">Installer l’application</button>
+  <header><div><div class="eyebrow">TENNIS MATCH COMPANION</div><h1>Coach au changement de côté</h1><div class="sub">Un plan simple, personnalisé, actionnable.</div></div><button id="reset" class="btn ghost" aria-label="Réinitialiser">↻</button></header>
+
+  <section id="matchView">
+    <div class="card"><label for="thirdFormat">Troisième set : </label><select id="thirdFormat" style="padding:9px;border-radius:10px"><option value="normal">Set classique</option><option value="super">Super tie-break (10 points)</option></select><p id="setStatus" class="sub" aria-live="polite"></p><div id="setHistory" class="sub"></div><p id="tiePrompt" class="sub" hidden></p><div id="tieActions" class="grid" hidden><button id="tbMe" class="btn primary">Tie-break gagné</button><button id="tbOpp" class="btn secondary">Tie-break perdu</button></div><div class="grid" style="margin-top:10px"><button id="undoGame" class="btn ghost">↶ Annuler</button><button id="newMatch" class="btn danger">Nouvelle partie</button></div></div>
+    <div class="card score">
+      <div class="player"><small>RICHARD</small><div id="myGames" class="games">0</div><button data-add="myGames" class="btn primary wide">+ Jeu</button></div>
+      <div class="player"><small>ADVERSAIRE</small><div id="oppGames" class="games">0</div><button data-add="oppGames" class="btn secondary wide">+ Jeu</button></div>
+    </div>
+
+    <div class="card"><h2 class="section-title">Saisie rapide depuis le dernier changement</h2><div class="grid">
+      <button data-add="errors" class="quick">Fautes directes <b id="errors">0</b><span>+ ajouter</span></button>
+      <button data-add="winners" class="quick">Winners coup droit <b id="winners">0</b><span>+ ajouter</span></button>
+      <button data-add="serveLost" class="quick">Points perdus au service <b id="serveLost">0</b><span>+ ajouter</span></button>
+      <button data-add="returnWon" class="quick">Points gagnés en retour <b id="returnWon">0</b><span>+ ajouter</span></button>
+      <button data-add="backhandPressure" class="quick">Revers sous pression <b id="backhandPressure">0</b><span>+ ajouter</span></button>
+      <button data-add="lobbed" class="quick">Lob subi au filet <b id="lobbed">0</b><span>+ ajouter</span></button>
+    </div></div>
+    <button id="changeover" class="btn primary wide change">⏱ CHANGEMENT DE CÔTÉ</button>
+    <p class="hint">À utiliser au changement de côté. Consultation visée : 15 à 30 secondes.</p>
+    <div class="card profile"><b>Profil utilisé :</b> droitier, niveau ~30, 1,72 m, coup droit très lifté comme arme principale, revers une main plus faible joué lifté/bombé ou coupé, bonne mobilité et bonne condition physique, plus performant en retour qu’au service.</div>
+  </section>
+
+  <section id="coachView" class="hidden">
+    <div class="topline"><span class="badge">COACHING EXPRESS</span><span id="timer" class="timer">55 s</span></div>
+    <div class="card"><div class="sub">Score : <span id="coachScore"></span></div><h2>Tes 3 priorités</h2><div id="adviceList"></div></div>
+    <div class="intent"><small>PROCHAIN JEU</small><h2 id="intention"></h2><div id="mental"></div></div>
+    <div class="controls"><button id="back" class="btn ghost">Modifier la saisie</button><button id="resume" class="btn primary">Je reprends le jeu</button></div>
+  </section>
+</main>
+<script>
+const defaults={myGames:0,oppGames:0,errors:0,winners:0,serveLost:0,returnWon:0,backhandPressure:0,lobbed:0};
+const $=id=>document.getElementById(id);
+let state={...defaults},sets=[],third='normal',mode='games',finished=false,undoStack=[],timerId,deferredPrompt;
+function save(){render()}
+function snapshot(){undoStack.push(JSON.stringify({state,sets,third,mode,finished}));if(undoStack.length>100)undoStack.shift()}
+function wins(player){return sets.filter(s=>s.winner===player).length}
+function finishSet(winner,score,kind){sets.push({winner,score,kind});state.myGames=0;state.oppGames=0;mode='games';if(wins(winner)===2){finished=true}else if(sets.length===2&&third==='super'){mode='super'}}
+function game(player){if(finished||mode!=='games')return;snapshot();state[player]++;const a=state.myGames,b=state.oppGames;
+ if((a>=6&&a-b>=2)||(b>=6&&b-a>=2)||a===7||b===7){finishSet(a>b?'me':'opp',`${a}-${b}`,'set')}
+ else if(a===6&&b===6){mode='tb'}save()}
+function tie(player){if(finished||!['tb','super'].includes(mode))return;snapshot();if(mode==='tb'){finishSet(player,player==='me'?'7-6':'6-7','tie-break')}else{finishSet(player,player==='me'?'1-0':'0-1','super tie-break')}save()}
+function render(){Object.keys(defaults).forEach(k=>$(k).textContent=state[k]);$('thirdFormat').value=third;$('thirdFormat').disabled=sets.length>0||mode!=='games'||state.myGames+state.oppGames>0;
+ $('setStatus').textContent=finished?(wins('me')===2?'Match gagné 🎾':'Match terminé : adversaire vainqueur'):mode==='tb'?'Tie-break à 6-6 : saisis seulement le gagnant à la fin.':mode==='super'?'Super tie-break du 3e set : saisis le gagnant à la fin.':`Set ${sets.length+1} · jeux ${state.myGames}-${state.oppGames}`;
+ $('setHistory').textContent=sets.map((s,i)=>`Set ${i+1} : ${s.score}${s.kind==='super'?' (super tie-break)':s.kind==='tie-break'?' (tie-break)':''}`).join('  |  ');
+ $('tieActions').hidden=!['tb','super'].includes(mode)||finished;$('tiePrompt').hidden=true;
+ document.querySelectorAll('[data-add="myGames"],[data-add="oppGames"]').forEach(b=>b.disabled=mode!=='games'||finished);
+ $('undoGame').disabled=!undoStack.length;
+}
+document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.add;if(k==='myGames')game('myGames');else if(k==='oppGames')game('oppGames');else if(!finished){state[k]++;save()}}));
+$('thirdFormat').addEventListener('change',e=>{third=e.target.value;save()});
+$('tbMe').addEventListener('click',()=>tie('me'));$('tbOpp').addEventListener('click',()=>tie('opp'));
+$('undoGame').addEventListener('click',()=>{if(!undoStack.length)return;const old=JSON.parse(undoStack.pop());({state,sets,third,mode,finished}=old);save()});
+function newMatch(){if(!confirm('Démarrer une nouvelle partie ? Le match actuel sera abandonné.'))return;state={...defaults};sets=[];mode='games';finished=false;undoStack=[];save();showMatch()}
+$('newMatch').addEventListener('click',newMatch);$('reset').addEventListener('click',newMatch);
+function buildAdvice(){
+ let a=[];
+ if(state.serveLost>=3)a.push(['Sécurise ton jeu de service','Première balle avec marge. Cherche ensuite le coup droit en service + 1.']);
+ if(state.returnWon>=3)a.push(['Mets la pression en retour','Remise profonde au centre, puis tourne autour du revers pour installer ton coup droit.']);
+ if(state.errors>state.winners)a.push(['Accepte une frappe de plus','Utilise hauteur, lift et profondeur avant de changer de direction.']);
+ else a.push(['Continue à imposer ton coup droit','Construis le point pour obtenir un coup droit lifté, sans forcer trop tôt.']);
+ if(state.backhandPressure>=2)a.push(['Protège ton revers à une main','Joue long et bombé pour retrouver du temps, ou utilise le slice bas pour neutraliser.']);
+ if(state.lobbed>=1)a.push(['Sélectionne mieux tes montées','Monte seulement derrière une balle profonde qui déborde réellement l’adversaire.']);
+ a.push(['Fais payer physiquement l’adversaire','Ta mobilité est un atout : hauteur, profondeur et une frappe supplémentaire.']);
+ return a.slice(0,3);
+}
+function startCoach(){
+ $('matchView').classList.add('hidden');$('coachView').classList.remove('hidden');$('coachScore').textContent=`${state.myGames}-${state.oppGames} · sets ${wins('me')}-${wins('opp')}`;
+ $('adviceList').innerHTML=buildAdvice().map((x,i)=>`<div class="advice"><div class="num">${i+1}</div><div><strong>${x[0]}</strong><p>${x[1]}</p></div></div>`).join('');
+ const serving=state.serveLost>=state.returnWon;
+ $('intention').textContent=serving?'Service avec marge → coup droit +1 → profondeur':'Remise profonde → coup droit lifté → pression';
+ $('mental').textContent=state.errors>state.winners?'Intention mentale : je construis, je ne force pas.':'Intention mentale : je prends le terrain avec mon coup droit.';
+ let t=55;$('timer').textContent=t+' s';clearInterval(timerId);timerId=setInterval(()=>{t=Math.max(0,t-1);$('timer').textContent=t+' s';if(!t)clearInterval(timerId)},1000);
+}
+function showMatch(){clearInterval(timerId);$('coachView').classList.add('hidden');$('matchView').classList.remove('hidden')}
+$('changeover').addEventListener('click',startCoach);$('back').addEventListener('click',showMatch);$('resume').addEventListener('click',()=>{['errors','winners','serveLost','returnWon','backhandPressure','lobbed'].forEach(k=>state[k]=0);save();showMatch()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').style.display='block'});$('installBtn').addEventListener('click',async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').style.display='none'}});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));render();
+</script>
+</body></html>
