@@ -1,0 +1,19 @@
+{
+  "name": "Tennis Match Companion",
+  "short_name": "Tennis Coach",
+  "description": "Coach tactique personnel au changement de côté.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071b16",
+  "theme_color": "#071b16",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

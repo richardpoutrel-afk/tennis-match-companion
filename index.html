@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071b16" />
+  <meta name="description" content="Coach tactique personnel au changement de côté pour les matchs de tennis de Richard." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <title>Tennis Match Companion</title>
+  <style>
+    :root{--bg:#071b16;--panel:#102b24;--lime:#bef264;--white:#f8fafc;--muted:#a9bbb5;--red:#fb7185;--amber:#fbbf24;--line:#24483e}
+    *{box-sizing:border-box} body{margin:0;font:16px system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(180deg,#0b2b23,var(--bg));color:var(--white);min-height:100vh}
+    button,input,select{font:inherit}.app{max-width:680px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+    header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--lime);font-weight:800}h1{font-size:25px;margin:5px 0}.sub{color:var(--muted);font-size:13px}
+    .card{background:rgba(16,43,36,.94);border:1px solid var(--line);border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 12px 30px #0004}.score{display:grid;grid-template-columns:1fr 1fr;gap:12px}.player{text-align:center;background:#fff;color:#10231e;border-radius:18px;padding:15px}.player small{color:#64748b}.games{font-size:52px;font-weight:900;line-height:1}.btn{border:0;border-radius:14px;padding:13px 15px;font-weight:800;cursor:pointer}.primary{background:var(--lime);color:#163026}.secondary{background:#e2e8f0;color:#17211e}.ghost{background:transparent;color:var(--white);border:1px solid #ffffff3d}.danger{background:#4b2028;color:#fecdd3}.wide{width:100%}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quick{min-height:88px;text-align:left;background:#173a31;border:1px solid var(--line);color:white;border-radius:16px;padding:13px}.quick b{display:block;font-size:23px;margin-top:6px}.quick span{color:var(--lime);font-size:12px}.change{font-size:18px;min-height:62px;margin-top:12px}.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center}.badge{background:var(--lime);color:#173026;padding:6px 9px;border-radius:999px;font-size:11px;font-weight:900}.timer{color:var(--lime);font-size:18px;font-weight:900}.advice{background:white;color:#14231f;border-radius:17px;padding:14px;margin:10px 0;display:grid;grid-template-columns:30px 1fr;gap:10px}.num{font-size:25px;font-weight:900;color:#cbd5e1}.advice strong{display:block}.advice p{color:#64748b;font-size:13px;margin:4px 0}.intent{background:#ecfccb;color:#183122;border:1px solid var(--lime);border-radius:18px;padding:16px}.intent small{font-weight:900;letter-spacing:.12em}.intent h2{font-size:20px;margin:6px 0}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.profile{font-size:13px;color:var(--muted);line-height:1.55}.profile b{color:white}.section-title{font-size:16px;margin:0 0 10px}.hint{text-align:center;color:#8da39c;font-size:12px;margin:9px}.install{display:none;margin-bottom:12px}@media (max-width:380px){.grid{grid-template-columns:1fr}.games{font-size:45px}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <button id="installBtn" class="btn primary wide install">Installer l’application</button>
+  <header><div><div class="eyebrow">TENNIS MATCH COMPANION</div><h1>Coach au changement de côté</h1><div class="sub">Un plan simple, personnalisé, actionnable.</div></div><button id="reset" class="btn ghost" aria-label="Réinitialiser">↻</button></header>
+
+  <section id="matchView">
+    <div class="card score">
+      <div class="player"><small>RICHARD</small><div id="myGames" class="games">0</div><button data-add="myGames" class="btn primary wide">+ Jeu</button></div>
+      <div class="player"><small>ADVERSAIRE</small><div id="oppGames" class="games">0</div><button data-add="oppGames" class="btn secondary wide">+ Jeu</button></div>
+    </div>
+
+    <div class="card"><h2 class="section-title">Saisie rapide depuis le dernier changement</h2><div class="grid">
+      <button data-add="errors" class="quick">Fautes directes <b id="errors">0</b><span>+ ajouter</span></button>
+      <button data-add="winners" class="quick">Winners coup droit <b id="winners">0</b><span>+ ajouter</span></button>
+      <button data-add="serveLost" class="quick">Points perdus au service <b id="serveLost">0</b><span>+ ajouter</span></button>
+      <button data-add="returnWon" class="quick">Points gagnés en retour <b id="returnWon">0</b><span>+ ajouter</span></button>
+      <button data-add="backhandPressure" class="quick">Revers sous pression <b id="backhandPressure">0</b><span>+ ajouter</span></button>
+      <button data-add="lobbed" class="quick">Lob subi au filet <b id="lobbed">0</b><span>+ ajouter</span></button>
+    </div></div>
+    <button id="changeover" class="btn primary wide change">⏱ CHANGEMENT DE CÔTÉ</button>
+    <p class="hint">À utiliser au changement de côté. Consultation visée : 15 à 30 secondes.</p>
+    <div class="card profile"><b>Profil utilisé :</b> droitier, niveau ~30, 1,72 m, coup droit très lifté comme arme principale, revers une main plus faible joué lifté/bombé ou coupé, bonne mobilité et bonne condition physique, plus performant en retour qu’au service.</div>
+  </section>
+
+  <section id="coachView" class="hidden">
+    <div class="topline"><span class="badge">COACHING EXPRESS</span><span id="timer" class="timer">55 s</span></div>
+    <div class="card"><div class="sub">Score : <span id="coachScore"></span></div><h2>Tes 3 priorités</h2><div id="adviceList"></div></div>
+    <div class="intent"><small>PROCHAIN JEU</small><h2 id="intention"></h2><div id="mental"></div></div>
+    <div class="controls"><button id="back" class="btn ghost">Modifier la saisie</button><button id="resume" class="btn primary">Je reprends le jeu</button></div>
+  </section>
+</main>
+<script>
+const defaults={myGames:0,oppGames:0,errors:0,winners:0,serveLost:0,returnWon:0,backhandPressure:0,lobbed:0};
+let state=JSON.parse(localStorage.getItem('tmc-state')||'null')||{...defaults};let timerId,deferredPrompt;
+const $=id=>document.getElementById(id);function save(){localStorage.setItem('tmc-state',JSON.stringify(state));render()}
+function render(){Object.keys(defaults).forEach(k=>$(k).textContent=state[k])}
+document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{state[b.dataset.add]++;save()}));
+$('reset').addEventListener('click',()=>{if(confirm('Réinitialiser le match ?')){state={...defaults};save();showMatch()}});
+function buildAdvice(){
+ let a=[];
+ if(state.serveLost>=3)a.push(['Sécurise ton jeu de service','Première balle avec marge. Cherche ensuite le coup droit en service + 1.']);
+ if(state.returnWon>=3)a.push(['Mets la pression en retour','Remise profonde au centre, puis tourne autour du revers pour installer ton coup droit.']);
+ if(state.errors>state.winners)a.push(['Accepte une frappe de plus','Utilise hauteur, lift et profondeur avant de changer de direction.']);
+ else a.push(['Continue à imposer ton coup droit','Construis le point pour obtenir un coup droit lifté, sans forcer trop tôt.']);
+ if(state.backhandPressure>=2)a.push(['Protège ton revers à une main','Joue long et bombé pour retrouver du temps, ou utilise le slice bas pour neutraliser.']);
+ if(state.lobbed>=1)a.push(['Sélectionne mieux tes montées','Monte seulement derrière une balle profonde qui déborde réellement l’adversaire.']);
+ a.push(['Fais payer physiquement l’adversaire','Ta mobilité est un atout : hauteur, profondeur et une frappe supplémentaire.']);
+ return a.slice(0,3);
+}
+function startCoach(){
+ $('matchView').classList.add('hidden');$('coachView').classList.remove('hidden');$('coachScore').textContent=`${state.myGames}-${state.oppGames}`;
+ $('adviceList').innerHTML=buildAdvice().map((x,i)=>`<div class="advice"><div class="num">${i+1}</div><div><strong>${x[0]}</strong><p>${x[1]}</p></div></div>`).join('');
+ const serving=state.serveLost>=state.returnWon;
+ $('intention').textContent=serving?'Service avec marge → coup droit +1 → profondeur':'Remise profonde → coup droit lifté → pression';
+ $('mental').textContent=state.errors>state.winners?'Intention mentale : je construis, je ne force pas.':'Intention mentale : je prends le terrain avec mon coup droit.';
+ let t=55;$('timer').textContent=t+' s';clearInterval(timerId);timerId=setInterval(()=>{t=Math.max(0,t-1);$('timer').textContent=t+' s';if(!t)clearInterval(timerId)},1000);
+}
+function showMatch(){clearInterval(timerId);$('coachView').classList.add('hidden');$('matchView').classList.remove('hidden')}
+$('changeover').addEventListener('click',startCoach);$('back').addEventListener('click',showMatch);$('resume').addEventListener('click',()=>{['errors','winners','serveLost','returnWon','backhandPressure','lobbed'].forEach(k=>state[k]=0);save();showMatch()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').style.display='block'});$('installBtn').addEventListener('click',async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').style.display='none'}});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));render();
+</script>
+</body></html>
